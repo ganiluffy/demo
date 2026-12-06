@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhatti — Furnace Energy Demo</title>
+<meta name="description" content="Bhatti cuts kWh per tonne tapped in Indian induction foundries. Software only. Demo, claim and the limits of the claim.">
+
+<!--
+  ============================================================================
+  PASTE YOUR DEMO VIDEO LINK HERE  (one line, nothing else to change)
+  ============================================================================
+  The page already plays a recording of the running console that sits beside
+  it, so it works as-is. To serve the video from YouTube or Drive instead,
+  find  const VIDEO_URL = "";  at the top of the <script> block at the bottom
+  of this file, and put your link between the quotes.
+
+  Works with:
+    YouTube    https://www.youtube.com/watch?v=XXXXXXXXXXX
+               https://youtu.be/XXXXXXXXXXX
+    Drive      https://drive.google.com/file/d/FILEID/view
+
+  Leave it empty and the page shows a placeholder instead of a dead player.
+  ============================================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  /* A single committed visual world: dark iron, molten orange, instrument
+     type. Deliberately one theme, so every colour is painted explicitly and
+     the page holds on any host background. */
+  :root{
+    --iron:        #141210;
+    --iron-raised: #1d1a17;
+    --iron-edge:   #2b2621;
+    --text:        #ece6de;
+    --text-dim:    #a39a8f;
+    --text-faint:  #7a7268;
+    --molten:      #e8732a;
+    --bright:      #f5c242;
+    --slag:        #7fb3a3;
+    --reject:      #cf6257;
+    --sans: "IBM Plex Sans", ui-sans-serif, "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  *{ box-sizing: border-box; }
+  html{ -webkit-text-size-adjust: 100%; }
+  body{
+    margin:0; background: var(--iron); color: var(--text);
+    font-family: var(--sans); font-size: 16px; line-height: 1.6;
+  }
+  .wrap{ max-width: 1080px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* ─────────────────────────────────────────────── masthead */
+  header.top{ padding: 56px 0 36px; }
+  .eyebrow{
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--molten); margin: 0 0 18px;
+  }
+  h1{
+    font-size: clamp(38px, 6.4vw, 66px); line-height: 1.02; margin: 0;
+    font-weight: 600; letter-spacing: -0.02em; text-wrap: balance;
+  }
+  h1 .thin{ color: var(--text-dim); font-weight: 400; }
+  .standfirst{
+    margin: 22px 0 0; max-width: 62ch; font-size: 18.5px; color: var(--text-dim);
+  }
+  .standfirst strong{ color: var(--text); font-weight: 500; }
+
+  /* ─────────────────────────────────────────────── video */
+  section.film{ margin: 44px 0 0; }
+  .frame{
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    background: #0c0b0a; border: 1px solid var(--iron-edge); border-radius: 3px;
+    overflow: hidden;
+  }
+  .frame iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .await{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap: 14px; text-align:center;
+    padding: 28px; background:
+      repeating-linear-gradient(135deg, #100f0d 0 14px, #141210 14px 28px);
+  }
+  .await .mark{
+    font-family: var(--mono); font-size: 12px; letter-spacing: .13em;
+    text-transform: uppercase; color: var(--molten);
+  }
+  .await p{ margin:0; color: var(--text-dim); max-width: 46ch; font-size: 15px; }
+  .await code{
+    font-family: var(--mono); font-size: 13.5px; color: var(--bright);
+    background: #000; padding: 3px 7px; border-radius: 2px;
+  }
+  .runtime{
+    display:flex; flex-wrap:wrap; gap: 10px 22px; align-items:baseline;
+    margin: 14px 0 0; font-family: var(--mono); font-size: 12.5px;
+    color: var(--text-faint);
+  }
+  .runtime a{ color: var(--slag); }
+
+  /* ─────────────────────────────────────────────── the claim */
+  section{ margin-top: 76px; }
+  h2{
+    font-size: 13px; font-family: var(--mono); letter-spacing: .13em;
+    text-transform: uppercase; color: var(--text-faint); font-weight: 500;
+    margin: 0 0 6px; padding-bottom: 14px; border-bottom: 1px solid var(--iron-edge);
+  }
+  .lede{ margin: 22px 0 0; max-width: 64ch; color: var(--text-dim); }
+  .lede strong{ color: var(--text); font-weight: 500; }
+
+  .headline-claim{
+    display:flex; flex-wrap:wrap; align-items:flex-end; gap: 10px 34px;
+    margin: 30px 0 0;
+  }
+  .big{
+    font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums;
+    font-size: clamp(60px, 11vw, 112px); line-height: .88; color: var(--molten);
+    letter-spacing: -0.03em;
+  }
+  .big sup{ font-size: .34em; vertical-align: super; color: var(--bright); }
+  .big-note{ max-width: 34ch; color: var(--text-dim); font-size: 15px; padding-bottom: 8px; }
+
+  .tiles{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(188px, 1fr));
+    gap: 1px; margin: 34px 0 0; background: var(--iron-edge);
+    border: 1px solid var(--iron-edge);
+  }
+  .tile{ background: var(--iron-raised); padding: 20px 20px 18px; }
+  .tile .k{
+    font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--text-faint); margin: 0 0 10px;
+  }
+  .tile .v{
+    font-family: var(--mono); font-size: 27px; font-weight: 500;
+    font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.1;
+  }
+  .tile .v em{ font-style: normal; font-size: 15px; color: var(--text-dim); }
+  .tile .s{ margin: 8px 0 0; font-size: 13px; color: var(--text-faint); line-height: 1.45; }
+
+  /* ─────────────────────────────────────────────── constraints */
+  .constraints{
+    margin: 30px 0 0; border: 1px solid var(--slag); border-radius: 2px;
+    background: #16201d; padding: 22px 24px;
+  }
+  .constraints h3{
+    margin: 0 0 14px; font-family: var(--mono); font-size: 11.5px;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--slag);
+    font-weight: 500;
+  }
+  .cgrid{ display:grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 18px 30px; }
+  .cgrid div{ font-size: 14.5px; color: var(--text-dim); }
+  .cgrid b{
+    display:block; font-family: var(--mono); font-size: 20px; color: var(--text);
+    font-variant-numeric: tabular-nums; font-weight: 500; margin-bottom: 3px;
+  }
+
+  /* ─────────────────────────────────────────────── run sheet */
+  ol.beats{ list-style:none; margin: 28px 0 0; padding: 0; }
+  ol.beats li{
+    display:grid; grid-template-columns: 74px 1fr; gap: 0 22px;
+    padding: 20px 0; border-bottom: 1px solid var(--iron-edge);
+  }
+  ol.beats li:first-child{ border-top: 1px solid var(--iron-edge); }
+  .at{
+    font-family: var(--mono); font-size: 13px; color: var(--molten);
+    font-variant-numeric: tabular-nums; padding-top: 2px;
+  }
+  .beat-t{ margin:0; font-size: 17.5px; font-weight: 500; color: var(--text); }
+  .beat-d{ margin: 6px 0 0; color: var(--text-dim); font-size: 14.5px; max-width: 70ch; }
+  .shows{
+    margin: 9px 0 0; font-family: var(--mono); font-size: 12px;
+    color: var(--text-faint); letter-spacing: .02em;
+  }
+
+  /* ─────────────────────────────────────────────── models */
+  .models{ margin: 28px 0 0; border: 1px solid var(--iron-edge); }
+  .m{ display:grid; grid-template-columns: 92px 1fr; gap: 0 20px;
+      padding: 18px 20px; border-bottom: 1px solid var(--iron-edge); }
+  .m:last-child{ border-bottom: 0; }
+  .m:nth-child(odd){ background: var(--iron-raised); }
+  .verdict{
+    font-family: var(--mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; font-weight: 600; padding-top: 3px;
+  }
+  .ship{ color: var(--slag); }
+  .no{ color: var(--reject); }
+  .m-name{ font-family: var(--mono); font-size: 14.5px; color: var(--text); margin:0; }
+  .m-why{ margin: 6px 0 0; font-size: 14px; color: var(--text-dim); max-width: 74ch; }
+
+  /* ─────────────────────────────────────────────── disclaim */
+  .disclaim{ margin: 28px 0 0; padding-left: 20px; border-left: 2px solid var(--reject); }
+  .disclaim p{ margin: 0 0 14px; color: var(--text-dim); max-width: 68ch; }
+  .disclaim p:last-child{ margin-bottom: 0; }
+  .disclaim strong{ color: var(--text); font-weight: 500; }
+
+  footer{
+    margin-top: 76px; padding-top: 26px; border-top: 1px solid var(--iron-edge);
+    font-size: 13.5px; color: var(--text-faint);
+  }
+  footer a{ color: var(--slag); }
+
+  /* ─────────────────────────────────────────────── teleprompter */
+  .cue-btn{
+    margin: 22px 0 0; display:inline-flex; align-items:center; gap: 10px;
+    background: transparent; color: var(--bright); border: 1px solid var(--molten);
+    font-family: var(--mono); font-size: 13px; letter-spacing: .06em;
+    text-transform: uppercase; padding: 11px 18px; border-radius: 2px;
+    cursor: pointer;
+  }
+  .cue-btn:hover{ background: #231a12; }
+  .cue-btn:focus-visible{ outline: 2px solid var(--bright); outline-offset: 3px; }
+
+  #cue{
+    position: fixed; inset: 0; z-index: 90; display: none;
+    background: #0a0908; padding: 4vh 6vw;
+    flex-direction: column;
+  }
+  #cue.on{ display: flex; }
+  .cue-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family: var(--mono); font-size: 13px; color: var(--text-faint);
+    letter-spacing: .08em; text-transform: uppercase;
+  }
+  #clock{ font-size: 30px; color: var(--bright); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .bar{ height: 3px; background: var(--iron-edge); margin: 16px 0 0; }
+  #fill{ height: 100%; width: 0; background: var(--molten); transition: width .3s linear; }
+  .cue-body{ flex: 1; display:flex; flex-direction:column; justify-content:center; max-width: 30ch; }
+  #cue-screen{
+    font-family: var(--mono); font-size: 13px; color: var(--molten);
+    letter-spacing: .08em; text-transform: uppercase; margin: 0 0 20px;
+  }
+  #cue-words{
+    margin: 0; font-size: clamp(22px, 3.1vw, 40px); line-height: 1.34;
+    font-weight: 400; color: var(--text); max-width: 34ch;
+  }
+  #cue-words b{ color: var(--bright); font-weight: 600; }
+  .cue-foot{
+    font-family: var(--mono); font-size: 12px; color: var(--text-faint);
+    letter-spacing: .07em; text-transform: uppercase;
+  }
+  .cue-foot kbd{
+    font-family: var(--mono); background: var(--iron-raised);
+    border: 1px solid var(--iron-edge); border-radius: 2px;
+    padding: 2px 6px; color: var(--text-dim);
+  }
+
+  @media (max-width: 620px){
+    ol.beats li, .m{ grid-template-columns: 1fr; gap: 8px; }
+    .cue-body{ max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    #fill{ transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">Yuva Yodha · Challenge 04 · Smart Manufacturing</p>
+    <h1>Bhatti<br><span class="thin">the kilowatt-hours are already paid for</span></h1>
+    <p class="standfirst">
+      A software-only layer that cuts <strong>kWh per tonne tapped</strong> in small and
+      mid-sized Indian ferrous foundries running medium-frequency induction furnaces —
+      without reducing throughput or increasing scrap. One meter, three taps on a phone
+      per heat. <strong>No new furnace, no process change, no downtime to install.</strong>
+    </p>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════ video ══ -->
+  <section class="film" id="video" style="margin-top:44px">
+    <div class="frame" id="frame"></div>
+    <div class="runtime">
+      <span id="rt">Run time 4:00</span>
+      <span>Recorded against the live console at 1920&times;1080 &middot; no audio, captions burned in</span>
+    </div>
+    <button class="cue-btn" id="open-cue">Teleprompter &mdash; run the 4:00 clock</button>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ claim ══ -->
+  <section>
+    <h2>The claim, and the interval around it</h2>
+    <div class="headline-claim">
+      <div class="big">2.70<sup>%</sup></div>
+      <p class="big-note">
+        reduction in specific energy consumption. Two independent methods were run;
+        this is <strong>the smaller of the two</strong>, and it is the one quoted
+        everywhere — in rupees, in kWh and in tonnes of CO<sub>2</sub>.
+      </p>
+    </div>
+
+    <div class="tiles">
+      <div class="tile">
+        <p class="k">Engine attribution</p>
+        <div class="v">2.70<em>&thinsp;%</em></div>
+        <p class="s">Discounted for how much a real operator would act on. Quoted.</p>
+      </div>
+      <div class="tile">
+        <p class="k">Counterfactual sim</p>
+        <div class="v">3.06<em>&thinsp;%</em></div>
+        <p class="s">Same plant re-run on Bhatti's recommendations. Not quoted.</p>
+      </div>
+      <div class="tile">
+        <p class="k">Monte Carlo, 500 samples</p>
+        <div class="v">2.15 – 3.24<em>&thinsp;%</em></div>
+        <p class="s">5th to 95th percentile. It ships as an interval, not a bare number.</p>
+      </div>
+      <div class="tile">
+        <p class="k">Rupees per year</p>
+        <div class="v">&#8377;47.1<em>&thinsp;lakh</em></div>
+        <p class="s">Against this plant's &#8377;3.68 crore annual electricity bill.</p>
+      </div>
+      <div class="tile">
+        <p class="k">Energy avoided</p>
+        <div class="v">55,052<em>&thinsp;kWh</em></div>
+        <p class="s">Per year, on a plant tapping 3,558 tonnes.</p>
+      </div>
+      <div class="tile">
+        <p class="k">CO<sub>2</sub>e avoided</p>
+        <div class="v">38.9<em>&thinsp;t</em></div>
+        <p class="s">Scope 2 only, at the CEA baseline grid factor.</p>
+      </div>
+      <div class="tile">
+        <p class="k">Hardware, one time</p>
+        <div class="v">&#8377;27–44<em>&thinsp;k</em></div>
+        <p class="s">One meter, clamp-on CTs, a DIN-rail gateway. That is the whole ask.</p>
+      </div>
+      <div class="tile">
+        <p class="k">This plant's own gap</p>
+        <div class="v">19.3<em>&thinsp;kWh/t</em></div>
+        <p class="s">Mean 580.0 against a target of 560.7 — its own tenth-best heat.</p>
+      </div>
+    </div>
+
+    <div class="constraints">
+      <h3>Throughput and quality are constraints, not objectives</h3>
+      <div class="cgrid">
+        <div><b>3,522 &rarr; 3,856 t</b>The optimised run tapped <em>more</em> metal, not less.</div>
+        <div><b>100% in spec</b>1,339 of 1,339 heats inside the temperature window.</div>
+        <div><b>Enforced in code</b>A recommendation that would breach either is discarded before the operator sees it, and the suite asserts it.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ beats ══ -->
+  <section>
+    <h2>What the four minutes show</h2>
+    <p class="lede">
+      The order is deliberate. It opens on a measurement of <strong>the plant</strong>,
+      not a claim about the software, and it closes on what the system does not claim.
+    </p>
+    <ol class="beats" id="beats"></ol>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ models ══ -->
+  <section>
+    <h2>Five models trained · two ship · three rejected</h2>
+    <p class="lede">
+      The measurement that rejected each one is printed in the console, not left in a
+      notebook. <strong>We could have shipped a neural network and said "deep learning".
+      The measurement said not to.</strong>
+    </p>
+    <div class="models" id="models"></div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ sources ══ -->
+  <section>
+    <h2>Every number has a source</h2>
+    <div class="tiles">
+      <div class="tile">
+        <p class="k">Config values</p>
+        <div class="v">271</div>
+        <p class="s">Every physical constant, tariff, emission factor and benchmark.</p>
+      </div>
+      <div class="tile">
+        <p class="k">Sourced</p>
+        <div class="v">76<em>&thinsp;· 28.0%</em></div>
+        <p class="s">Traceable to a published document.</p>
+      </div>
+      <div class="tile">
+        <p class="k">Estimated</p>
+        <div class="v">173<em>&thinsp;· 63.8%</em></div>
+        <p class="s">Derived from a sourced value with the derivation recorded.</p>
+      </div>
+      <div class="tile">
+        <p class="k">Assumed</p>
+        <div class="v">22<em>&thinsp;· 8.1%</em></div>
+        <p class="s">All 22 listed in LIMITATIONS.md. A test fails the build above one third.</p>
+      </div>
+      <div class="tile">
+        <p class="k">Tests</p>
+        <div class="v">223</div>
+        <p class="s">One walks the source tree and fails if a constant is typed into code.</p>
+      </div>
+      <div class="tile">
+        <p class="k">External validation</p>
+        <div class="v">35,040</div>
+        <p class="s">Real metered intervals, DAEWOO Steel via KEPCO — UCI dataset 851, CC BY 4.0.</p>
+      </div>
+    </div>
+    <p class="lede">
+      Six assumptions were put to that external data. Two confirmed, three untestable,
+      and <strong>one challenged</strong>: we assume 0.85 power factor, that plant measured
+      0.895. Adopting it would have cut our largest single saving — so we recorded the
+      challenge, showed it beside the assumption it contradicts, and
+      <strong>did not adopt the number that flattered us</strong>.
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ limits ══ -->
+  <section>
+    <h2>What this does not claim</h2>
+    <div class="disclaim">
+      <p><strong>Advisory, not closed-loop.</strong> It never touches the furnace controller.</p>
+      <p><strong>Melting boundary only. Scope 2 only.</strong></p>
+      <p><strong>Not yet validated against a real foundry.</strong> It is validated against a
+         physics-based simulator calibrated to published Indian cluster data.</p>
+      <p><strong>The largest assumed number is whether the operator acts on the prompt.</strong>
+         We assumed 75%. Every energy-saving claim in this field assumes that, and none of
+         them measure it. The code that measures it — with a control arm, so it is net of
+         drift — is written and tested. It needs one furnace for one week.</p>
+      <p>We would rather defend 2.7% that we can trace than 25% that we cannot.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      Bhatti · software-only melt-shop energy layer ·
+      <a href="architecture.svg">architecture drawing</a>
+    </p>
+    <p id="links"></p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════ teleprompter ══ -->
+<div id="cue" aria-hidden="true">
+  <div class="cue-head">
+    <span id="cue-beat">Beat 1 of 8</span>
+    <span id="clock">0:00</span>
+  </div>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="cue-body">
+    <p id="cue-screen"></p>
+    <p id="cue-words"></p>
+  </div>
+  <p class="cue-foot">
+    <kbd>Space</kbd> play / pause &nbsp;
+    <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step beat &nbsp;
+    <kbd>R</kbd> restart &nbsp;
+    <kbd>Esc</kbd> close
+  </p>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   PASTE THE DEMO VIDEO LINK BETWEEN THESE QUOTES AND SAVE THE FILE.
+   Leave it empty and the page shows a placeholder, never a dead player.
+   ══════════════════════════════════════════════════════════════════════ */
+const VIDEO_URL = "";
+
+/* A recording of the running console sits beside this page, so the file works
+   on its own with no link set. Setting VIDEO_URL above overrides it: prefer a
+   hosted copy once you have one, because that streams and a 6 MB local file
+   has to download in full before it plays. */
+const LOCAL_VIDEO = "bhatti-demo.mp4";
+const POSTER      = "demo-poster.jpg";
+
+/* ─────────────────────────────────────────────── optional: fill these in */
+const REPO_URL = "";   /* e.g. https://github.com/you/bhatti  */
+const LIVE_URL = "";   /* e.g. https://bhatti.vercel.app      */
+
+/* ── turn a share link into an embeddable one.
+      String operations rather than a regex, so there is nothing here for a
+      shell heredoc to mangle if this file is ever regenerated. */
+function toEmbed(url){
+  const u = (url || "").trim();
+  if (!u) return null;
+  if (u.indexOf("/embed/") !== -1) return u;
+  if (u.indexOf("youtu.be/") !== -1){
+    const id = u.split("youtu.be/")[1].split("?")[0].split("/")[0];
+    return id ? "https://www.youtube-nocookie.com/embed/" + id : null;
+  }
+  if (u.indexOf("watch?v=") !== -1){
+    const id = u.split("watch?v=")[1].split("&")[0];
+    return id ? "https://www.youtube-nocookie.com/embed/" + id : null;
+  }
+  if (u.indexOf("drive.google.com") !== -1 && u.indexOf("/file/d/") !== -1){
+    const id = u.split("/file/d/")[1].split("/")[0];
+    return id ? "https://drive.google.com/file/d/" + id + "/preview" : null;
+  }
+  return null;  /* unknown host: offer the raw link rather than guess */
+}
+
+const frame = document.getElementById("frame");
+const embed = toEmbed(VIDEO_URL);
+if (embed){
+  const f = document.createElement("iframe");
+  f.src = embed;
+  f.title = "Bhatti demo video";
+  f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture";
+  f.allowFullscreen = true;
+  frame.appendChild(f);
+} else if (VIDEO_URL.trim()){
+  frame.innerHTML =
+    '<div class="await"><p class="mark">Link set, host not recognised</p>' +
+    '<p>The page will not guess at an embed URL. Open it directly:</p>' +
+    '<p><a href="' + VIDEO_URL.trim() + '" style="color:#f5c242">' +
+    VIDEO_URL.trim() + '</a></p></div>';
+} else if (LOCAL_VIDEO){
+  const v = document.createElement("video");
+  v.src = LOCAL_VIDEO;
+  v.poster = POSTER;
+  v.controls = true;
+  v.preload = "metadata";
+  v.setAttribute("playsinline", "");
+  v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;background:#000";
+  frame.appendChild(v);
+} else {
+  frame.innerHTML =
+    '<div class="await"><p class="mark">Demo video &mdash; not yet linked</p>' +
+    '<p>Open this file, find <code>const VIDEO_URL = ""</code> near the bottom, ' +
+    'and paste the YouTube or Drive link between the quotes.</p>' +
+    '<p style="font-size:13.5px;color:#7a7268">Upload as <b>Unlisted</b>, not Private. ' +
+    'A Private video shows a judge nothing.</p></div>';
+}
+
+/* footer links, only if they exist */
+const linkBits = [];
+if (REPO_URL.trim()) linkBits.push('<a href="' + REPO_URL.trim() + '">Source code</a>');
+if (LIVE_URL.trim()) linkBits.push('<a href="' + LIVE_URL.trim() + '">Live console</a>');
+document.getElementById("links").innerHTML = linkBits.join(" &nbsp;·&nbsp; ");
+
+/* ─────────────────────────────────────────────── the eight beats
+   `ends` is the clock time each beat finishes, matching the timing table in
+   DEMO_SCRIPT.md. Words are the spoken lines, trimmed to what a prompter can
+   actually be read from at arm's length. */
+const BEATS = [
+  { ends: 25, title: "The problem, stated as a number",
+    screen: "Terminal · run.py analyse",
+    desc: "Opens on a measurement of the plant, not a claim about the software.",
+    words: "Per-heat energy is measured nowhere. One bill a month for the whole plant. So nobody can tell a good heat from a bad one, and the plant improves by instinct. This plant's own best heat is already <b>43 kWh a tonne better than its average</b>. Nobody there knows that. The energy is already bought and paid for." },
+
+  { ends: 50, title: "What it costs to install",
+    screen: "architecture.svg, full frame",
+    desc: "The whole hardware ask, and what is optional.",
+    words: "One energy meter on the furnace panel. Clamp-on CTs, no shutdown to fit. A small gateway on the DIN rail. Three taps on a phone per heat. <b>Twenty-seven to forty-four thousand rupees, one time.</b> No new furnace, no process change, no downtime. Everything dashed is optional, including an ERP, because most foundries this size have none." },
+
+  { ends: 80, title: "One number, one action",
+    screen: "Console · Shop floor",
+    desc: "Deliberately almost empty. The reader has no data background.",
+    words: "One number: this heat ran at <b>573 kWh a tonne</b> against a target of 561 — the plant's own tenth-best heat, not a benchmark it has never hit. And one action, in their language: <b>check the capacitor panel.</b> Power factor dropped four hundredths and stayed down. If the screen needs explaining, it has failed." },
+
+  { ends: 115, title: "Where the energy actually goes",
+    screen: "Console · Manager, then the furnace drawing",
+    desc: "Each loss drawn at the place in the furnace where it happens.",
+    words: "Mean <b>580 kWh a tonne</b> across <b>3,558 tonnes</b>. Drawn on the furnace: superheat at the bath surface, part-load at the coil. Power factor sits <b>outside</b> the furnace, at the meter, because it is a billing term and not a heat term. Hatching means assumed — there is exactly one assumed input here, and beside it is the 0.895 that real metering measured. <b>We did not adopt it.</b>" },
+
+  { ends: 155, title: "Five models, and the three we threw away",
+    screen: "Console · Models",
+    desc: "The rejections are the point. Most submissions will not have them.",
+    words: "Five trained. Two ship. Three rejected, and the measurement that rejected them is on this screen. Gradient boosting: <b>2.15 minutes</b> error against 2.74 for predicting the mean. It ships. The 1D CNN — the deep learning option — <b>was rejected</b>: best seed 2.12 and would have won, the other four did not, and on an unseen plant it collapsed to fifty-two minutes. A second model beat the rolling median and was still rejected: <b>r-squared minus 0.27.</b>" },
+
+  { ends: 185, title: "Every number has a source",
+    screen: "Console · Evidence",
+    desc: "Compress this beat first if you overrun. The screen does the arguing.",
+    words: "<b>271 values: 76 sourced, 173 estimated, 22 assumed.</b> Nothing typed into the code — a test walks the source tree and fails the build if a number appears in a Python file instead of config. <b>223 tests, and that is one of them.</b> Tariff is MSEDCL HT-one-A from the MERC order. Emission factor, the CEA baseline. The spread this rests on, BEE's own Punjab cluster survey." },
+
+  { ends: 220, title: "The claim, and what constrains it",
+    screen: "Terminal · run.py results, live",
+    desc: "Run it live. The interval matters more than the point estimate.",
+    words: "Two independent methods: <b>2.70 percent</b> and 3.06. <b>We lead with 2.70 everywhere</b>, so neither can be quoted in whichever unit flatters it. Five hundred Monte Carlo samples put the fifth percentile at <b>2.15</b> and the ninety-fifth at 3.24. That is <b>47 lakh rupees against a 3.68 crore bill</b>. And the optimised run tapped <b>more</b> metal — 3,856 tonnes against 3,522 — with a hundred percent of heats in spec." },
+
+  { ends: 240, title: "What we do not claim",
+    screen: "Console · About, then repo and live URL in silence",
+    desc: "Do not cut this beat. Hold the last frame three seconds, no narration.",
+    words: "Advisory, not closed-loop — it never touches the furnace controller. Melting boundary, Scope 2 only. And validated against a calibrated simulator, <b>not yet against a real foundry</b>. The largest assumed number is whether the operator acts on the prompt. We assumed seventy-five percent. Everyone assumes it; nobody measures it. The code that measures it is written and tested. It needs one furnace for one week. <b>We would rather defend 2.7 percent we can trace than 25 we cannot.</b>" }
+];
+
+const MODELS = [
+  { ship:true,  name:"time_to_ready",
+    why:"MAE 2.15 min against 2.74 for predicting the mean, r&sup2; +0.29. Real skill, and it is what drives the tap-now prompt." },
+  { ship:false, name:"sequence_cnn",
+    why:"Median MAE 2.38 min over 5 seeds against gradient boosting's 2.15. Best seed reached 2.12 and would have shipped on one run — the other four did not. Cross-plant it collapsed to 52.8 min, because it normalises by the training furnace's own power scale." },
+  { ship:false, name:"neural_alternative",
+    why:"MAE 4.11 min against 2.15. On roughly a thousand heats of tabular data the trees win, so the trees ship." },
+  { ship:false, name:"expected_sec",
+    why:"MAE 10.81 kWh/t against 11.87 for the rolling median — better on absolute error, and still rejected: r&sup2; is &minus;0.27. Negative r&sup2; is worse than predicting the average. Trained on the monsoon, cannot predict the dry season." },
+  { ship:true,  name:"fault_classifier",
+    why:"Power-factor faults: recall 1.00 on every unseen plant, because a failing capacitor stage is a step change in a directly measured quantity. Every other class averages 0.12 precision — at or below chance — and ships disabled." }
+];
+
+/* ─────────────────────────────────────────────── render */
+const mmss = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+
+document.getElementById("beats").innerHTML = BEATS.map((b,i) => {
+  const from = i === 0 ? 0 : BEATS[i-1].ends;
+  return '<li><span class="at">' + mmss(from) + "&ndash;" + mmss(b.ends) + '</span>' +
+         '<div><p class="beat-t">' + b.title + '</p>' +
+         '<p class="beat-d">' + b.desc + '</p>' +
+         '<p class="shows">' + b.screen + '</p></div></li>';
+}).join("");
+
+document.getElementById("models").innerHTML = MODELS.map(m =>
+  '<div class="m"><span class="verdict ' + (m.ship ? "ship" : "no") + '">' +
+  (m.ship ? "Ships" : "Rejected") + '</span>' +
+  '<div><p class="m-name">' + m.name + '</p>' +
+  '<p class="m-why">' + m.why + '</p></div></div>'
+).join("");
+
+document.getElementById("rt").textContent = "Run time " + mmss(BEATS[BEATS.length-1].ends);
+
+/* ─────────────────────────────────────────────── teleprompter
+   A plain wall clock driven off Date.now(), not an accumulating counter:
+   setInterval drifts, and a prompter that drifts is worse than none. */
+const cue = document.getElementById("cue");
+let t = 0, running = false, tick = null, startedAt = 0, offset = 0;
+
+function beatAt(sec){
+  for (let i = 0; i < BEATS.length; i++) if (sec < BEATS[i].ends) return i;
+  return BEATS.length - 1;
+}
+
+function paint(){
+  const i = beatAt(t), b = BEATS[i];
+  document.getElementById("clock").textContent = mmss(Math.min(t, 599));
+  document.getElementById("cue-beat").textContent = "Beat " + (i+1) + " of " + BEATS.length + " · ends " + mmss(b.ends);
+  document.getElementById("cue-screen").textContent = b.screen;
+  document.getElementById("cue-words").innerHTML = b.words;
+  const total = BEATS[BEATS.length-1].ends;
+  document.getElementById("fill").style.width = Math.min(100, (t/total)*100) + "%";
+}
+
+function loop(){
+  t = offset + Math.round((Date.now() - startedAt) / 1000);
+  paint();
+}
+function play(){
+  if (running) return;
+  running = true; offset = t; startedAt = Date.now();
+  tick = setInterval(loop, 250);
+}
+function pause(){ running = false; clearInterval(tick); }
+function seekBeat(d){
+  const i = Math.max(0, Math.min(BEATS.length - 1, beatAt(t) + d));
+  t = i === 0 ? 0 : BEATS[i-1].ends;
+  offset = t; startedAt = Date.now(); paint();
+}
+
+document.getElementById("open-cue").addEventListener("click", () => {
+  cue.classList.add("on"); cue.setAttribute("aria-hidden","false");
+  t = 0; offset = 0; paint();
+});
+
+document.addEventListener("keydown", e => {
+  if (!cue.classList.contains("on")) return;
+  if (e.key === "Escape"){ pause(); cue.classList.remove("on"); cue.setAttribute("aria-hidden","true"); }
+  else if (e.key === " "){ e.preventDefault(); running ? pause() : play(); }
+  else if (e.key === "ArrowRight"){ e.preventDefault(); seekBeat(1); }
+  else if (e.key === "ArrowLeft"){ e.preventDefault(); seekBeat(-1); }
+  else if (e.key === "r" || e.key === "R"){ pause(); t = 0; offset = 0; paint(); }
+});
+</script>
+</body>
+</html>

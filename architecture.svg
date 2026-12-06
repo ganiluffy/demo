@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bhatti solution architecture. Faithful to docs/ARCHITECTURE.md.
+     Self-contained: no CDN, no font files, no build step.
+
+     Two things this drawing learned the hard way:
+
+     1. Column gaps are 100px. An earlier version squeezed connector labels
+        into 62px corridors and three were clipped by the boxes either side -
+        in a diagram that is not untidiness, it is a sentence the reader
+        cannot finish.
+
+     2. The zones are numbered and there is a WHAT COMES OUT band. Without
+        them the drawing showed topology and stopped at the console, so a
+        reader could not tell which way the data moved, and never learned
+        that alerts, carbon declarations and per-order costing exist at all.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1246" height="1000" viewBox="0 0 1246 1000">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a8578"/>
+    </marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b9b3a6"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#237a3b"/>
+    </marker>
+  </defs>
+
+  <rect width="1246" height="1000" fill="#fffefb"/>
+
+  <text x="48" y="54" font-family="Segoe UI,system-ui,sans-serif" font-size="31" font-weight="700" fill="#17150f">Bhatti — solution architecture</text>
+  <text x="48" y="82" font-family="Segoe UI,system-ui,sans-serif" font-size="15.5" fill="#6b6659">One energy meter and three taps on a phone. Everything else is software.</text>
+  <text x="48" y="104" font-family="Segoe UI,system-ui,sans-serif" font-size="13.5" fill="#8a8578">Solid lines are required. Dashed lines are optional or degraded paths. Follow the numbers.</text>
+
+  <g font-family="Segoe UI,system-ui,sans-serif">
+
+  <!-- ════════ 1 · MELT SHOP ════════ -->
+  <rect x="48" y="132" width="320" height="286" rx="10" fill="#fff6ef" stroke="#d9480f" stroke-width="2"/>
+  <circle cx="78" cy="154" r="11" fill="#d9480f"/>
+  <text x="78" y="159" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="97" y="159" font-size="12" font-weight="700" fill="#d9480f" letter-spacing="1.1">MELT SHOP</text>
+  <text x="68" y="180" font-size="11.5" fill="#9a6440">the only hardware Bhatti requires · ₹27,000–44,500 one time</text>
+
+  <rect x="68" y="194" width="280" height="42" rx="6" fill="#ffffff" stroke="#c9c3b6"/>
+  <text x="84" y="214" font-size="13.5" font-weight="600" fill="#17150f">Induction furnace</text>
+  <text x="84" y="229" font-size="11.5" fill="#6b6659">medium frequency</text>
+
+  <rect x="68" y="246" width="280" height="28" rx="6" fill="#ffffff" stroke="#c9c3b6"/>
+  <text x="84" y="265" font-size="13" fill="#17150f">Furnace panel</text>
+
+  <rect x="68" y="284" width="280" height="42" rx="6" fill="#ffefe2" stroke="#d9480f" stroke-width="2"/>
+  <text x="84" y="303" font-size="13" font-weight="600" fill="#17150f">Split-core CTs</text>
+  <text x="84" y="318" font-size="11.5" fill="#6b6659">clamp on, no shutdown</text>
+
+  <rect x="68" y="336" width="280" height="62" rx="6" fill="#ffefe2" stroke="#d9480f" stroke-width="2"/>
+  <text x="84" y="355" font-size="13" font-weight="600" fill="#17150f">Energy meter · Class 1.0</text>
+  <text x="84" y="371" font-size="11.5" fill="#6b6659">RS-485 Modbus</text>
+  <text x="84" y="387" font-size="11.5" fill="#6b6659">kW · kVAr · kVA · PF · kWh · kVAh</text>
+
+  <line x1="208" y1="236" x2="208" y2="246" stroke="#8a8578" stroke-width="1.6"/>
+  <line x1="208" y1="274" x2="208" y2="284" stroke="#8a8578" stroke-width="1.6"/>
+  <line x1="208" y1="326" x2="208" y2="336" stroke="#8a8578" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <rect x="48" y="436" width="320" height="58" rx="10" fill="#f6f5f1" stroke="#9a958a" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="68" y="458" font-size="11.5" font-weight="700" fill="#6b6659" letter-spacing="0.9">ALREADY ON THE PANEL — optional</text>
+  <text x="68" y="479" font-size="12" fill="#6b6659">Furnace controller · setpoint, coil V/I, cooling water</text>
+
+  <rect x="48" y="512" width="320" height="56" rx="10" fill="#f6f5f1" stroke="#9a958a" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="68" y="534" font-size="12.5" font-weight="600" fill="#17150f">Dip pyrometer</text>
+  <text x="68" y="552" font-size="11.5" fill="#6b6659">already used every heat · read by hand</text>
+
+  <!-- ════════ 2 · EDGE GATEWAY ════════ -->
+  <rect x="468" y="132" width="300" height="230" rx="10" fill="#fff6ef" stroke="#d9480f" stroke-width="2"/>
+  <circle cx="498" cy="154" r="11" fill="#d9480f"/>
+  <text x="498" y="159" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="517" y="159" font-size="12" font-weight="700" fill="#d9480f" letter-spacing="1.1">EDGE GATEWAY</text>
+  <text x="488" y="180" font-size="11.5" fill="#9a6440">₹14,000 · DIN rail, next to the panel</text>
+
+  <rect x="488" y="192" width="260" height="30" rx="6" fill="#ffefe2" stroke="#d9480f" stroke-width="2"/>
+  <text x="504" y="212" font-size="13" font-weight="600" fill="#17150f">Modbus poll · 1 Hz</text>
+
+  <rect x="488" y="236" width="260" height="46" rx="6" fill="#ffefe2" stroke="#d9480f" stroke-width="2"/>
+  <text x="504" y="255" font-size="13" font-weight="600" fill="#17150f">SQLite ring buffer</text>
+  <text x="504" y="271" font-size="11.5" fill="#6b6659">store-and-forward</text>
+
+  <rect x="488" y="296" width="260" height="46" rx="6" fill="#ffefe2" stroke="#d9480f" stroke-width="2"/>
+  <text x="504" y="315" font-size="13" font-weight="600" fill="#17150f">1-minute aggregate</text>
+  <text x="504" y="331" font-size="11.5" fill="#6b6659">+ per-heat record</text>
+
+  <line x1="618" y1="222" x2="618" y2="236" stroke="#8a8578" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="618" y1="282" x2="618" y2="296" stroke="#8a8578" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <path d="M748 259 C784 259 784 300 748 300" fill="none" stroke="#b9b3a6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ao)"/>
+  <text x="470" y="384" font-size="11" fill="#8a8578">If the link drops the gateway buffers and replays — it never fabricates a reading.</text>
+
+  <!-- ════════ 3 · SUPERVISOR PHONE ════════ -->
+  <rect x="468" y="436" width="300" height="132" rx="10" fill="#eaf7ee" stroke="#237a3b" stroke-width="2"/>
+  <circle cx="498" cy="458" r="11" fill="#237a3b"/>
+  <text x="498" y="463" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="517" y="463" font-size="12" font-weight="700" fill="#237a3b" letter-spacing="1.1">SUPERVISOR PHONE</text>
+
+  <rect x="488" y="476" width="260" height="42" rx="6" fill="#ffffff" stroke="#9fc9ac"/>
+  <text x="504" y="495" font-size="13" font-weight="600" fill="#17150f">3 taps per heat</text>
+  <text x="504" y="510" font-size="11.5" fill="#6b6659">mass · tap temp · grade</text>
+
+  <rect x="488" y="524" width="260" height="32" rx="6" fill="#d9f0e0" stroke="#237a3b" stroke-width="1.8"/>
+  <text x="504" y="545" font-size="13" font-weight="600" fill="#17150f">Bhatti PWA · works offline</text>
+
+  <!-- ════════ 4 · CLOUD / PLANT PC ════════ -->
+  <rect x="868" y="132" width="330" height="330" rx="10" fill="#eaf7ee" stroke="#237a3b" stroke-width="2"/>
+  <circle cx="898" cy="154" r="11" fill="#237a3b"/>
+  <text x="898" y="159" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="917" y="159" font-size="12" font-weight="700" fill="#237a3b" letter-spacing="1.1">CLOUD</text>
+  <text x="888" y="180" font-size="11.5" fill="#4a7d58">or a plant PC, if the owner prefers — no cloud is required</text>
+
+  <rect x="888" y="192" width="290" height="28" rx="6" fill="#ffffff" stroke="#9fc9ac"/>
+  <text x="904" y="211" font-size="13" fill="#17150f">Ingest API</text>
+
+  <rect x="888" y="230" width="290" height="42" rx="6" fill="#ffffff" stroke="#9fc9ac"/>
+  <text x="904" y="248" font-size="13" font-weight="600" fill="#17150f">Time series + heat register</text>
+  <text x="904" y="264" font-size="11.5" fill="#6b6659">SQLite</text>
+
+  <rect x="888" y="284" width="290" height="52" rx="6" fill="#c7e8d2" stroke="#237a3b" stroke-width="2.6"/>
+  <text x="904" y="304" font-size="14.5" font-weight="700" fill="#17150f">Bhatti engine</text>
+  <text x="904" y="322" font-size="11.5" fill="#2f6b42">four modules: superheat · holding · tariff · drift</text>
+
+  <rect x="888" y="348" width="140" height="46" rx="6" fill="#d9f0e0" stroke="#237a3b" stroke-width="1.8"/>
+  <text x="904" y="367" font-size="12.5" font-weight="600" fill="#17150f">ML — 5 models</text>
+  <text x="904" y="383" font-size="11" fill="#6b6659">2 ship, 3 rejected</text>
+
+  <rect x="1038" y="348" width="140" height="46" rx="6" fill="#d9f0e0" stroke="#237a3b" stroke-width="1.8"/>
+  <text x="1054" y="367" font-size="12.5" font-weight="600" fill="#17150f">Snapshot</text>
+  <text x="1054" y="383" font-size="11" fill="#6b6659">payload</text>
+
+  <rect x="888" y="406" width="290" height="42" rx="6" fill="#ffffff" stroke="#9fc9ac"/>
+  <text x="904" y="424" font-size="12.5" font-weight="600" fill="#17150f">Alert outbox — dedup, backoff, parked</text>
+  <text x="904" y="440" font-size="11" fill="#6b6659">Telegram · WhatsApp Cloud API</text>
+
+  <line x1="1033" y1="220" x2="1033" y2="230" stroke="#8a8578" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="1033" y1="272" x2="1033" y2="284" stroke="#8a8578" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="958" y1="336" x2="958" y2="348" stroke="#8a8578" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="1108" y1="336" x2="1108" y2="348" stroke="#8a8578" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="958" y1="394" x2="958" y2="406" stroke="#8a8578" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <!-- ════════ connectors ════════ -->
+  <path d="M368 367 L418 367 L418 207 L468 207" fill="none" stroke="#8a8578" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="374" y="350" font-size="10.5" fill="#6b6659">Modbus TCP</text>
+  <text x="374" y="364" font-size="10.5" fill="#6b6659">float32, 2 reg</text>
+
+  <path d="M368 465 L440 465 L440 215 L468 215" fill="none" stroke="#b9b3a6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ao)"/>
+  <text x="374" y="458" font-size="10.5" fill="#b9a99a">if exposed</text>
+
+  <path d="M368 538 L468 506" fill="none" stroke="#b9b3a6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ao)"/>
+
+  <path d="M768 319 L818 319 L818 206 L868 206" fill="none" stroke="#8a8578" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="774" y="172" font-size="10.5" fill="#6b6659">MQTT QoS 1</text>
+  <text x="774" y="186" font-size="10.5" fill="#6b6659">~2 MB/month</text>
+
+  <path d="M768 497 L838 497 L838 213 L868 213" fill="none" stroke="#8a8578" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="774" y="490" font-size="10.5" fill="#6b6659">HTTPS</text>
+
+  <path d="M1108 394 L1108 474 L800 474 L800 604 L618 604 L618 556" fill="none" stroke="#237a3b" stroke-width="1.8" marker-end="url(#ag)"/>
+  <text x="470" y="600" font-size="11" fill="#237a3b">snapshot → console · cached, with staleness shown</text>
+
+  <!-- ════════ ERP BOUNDARY ════════ -->
+  <rect x="868" y="492" width="330" height="152" rx="10" fill="#f6f5f1" stroke="#9a958a" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="888" y="518" font-size="12" font-weight="700" fill="#6b6659" letter-spacing="1.1">ERP BOUNDARY</text>
+  <text x="888" y="536" font-size="11.5" fill="#8a8578">three levels, degrades cleanly</text>
+
+  <rect x="888" y="548" width="290" height="28" rx="5" fill="#ffffff" stroke="#c9c3b6"/>
+  <text x="902" y="567" font-size="12" fill="#17150f"><tspan font-weight="700">NONE</tspan> — the default; most SME foundries</text>
+
+  <rect x="888" y="580" width="290" height="26" rx="5" fill="#ffffff" stroke="#c9c3b6"/>
+  <text x="902" y="598" font-size="12" fill="#17150f"><tspan font-weight="700">FILE</tspan> — CSV / Excel / Tally export</text>
+
+  <rect x="888" y="610" width="290" height="26" rx="5" fill="#ffffff" stroke="#c9c3b6"/>
+  <text x="902" y="628" font-size="12" fill="#17150f"><tspan font-weight="700">API</tspan> — REST pull + costed post-back</text>
+
+  <line x1="1033" y1="492" x2="1033" y2="462" stroke="#b9b3a6" stroke-width="1.5" stroke-dasharray="5 4" marker-start="url(#ao)" marker-end="url(#ao)"/>
+  <text x="1046" y="481" font-size="10.5" fill="#8a8578">orders in, cost out</text>
+
+  <!-- ════════ 5 · WHAT COMES OUT ════════ -->
+  <rect x="48" y="668" width="1150" height="126" rx="10" fill="#eaf7ee" stroke="#237a3b" stroke-width="2"/>
+  <circle cx="78" cy="692" r="11" fill="#237a3b"/>
+  <text x="78" y="697" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+  <text x="97" y="697" font-size="12" font-weight="700" fill="#237a3b" letter-spacing="1.1">WHAT COMES OUT</text>
+  <text x="258" y="697" font-size="11.5" fill="#4a7d58">— four outputs, each from the same measured heats</text>
+
+  <rect x="68" y="710" width="265" height="66" rx="7" fill="#ffffff" stroke="#9fc9ac"/>
+  <text x="84" y="731" font-size="12.5" font-weight="700" fill="#17150f">One action per heat</text>
+  <text x="84" y="748" font-size="11" fill="#6b6659">on the console, before the next heat,</text>
+  <text x="84" y="763" font-size="11" fill="#6b6659">in the supervisor's own language</text>
+
+  <rect x="349" y="710" width="265" height="66" rx="7" fill="#ffffff" stroke="#9fc9ac"/>
+  <text x="365" y="731" font-size="12.5" font-weight="700" fill="#17150f">Alerts to a phone</text>
+  <text x="365" y="748" font-size="11" fill="#6b6659">durable outbox; a power cut delays</text>
+  <text x="365" y="763" font-size="11" fill="#6b6659">an alert, it never loses one</text>
+
+  <rect x="630" y="710" width="265" height="66" rx="7" fill="#ffffff" stroke="#9fc9ac"/>
+  <text x="646" y="731" font-size="12.5" font-weight="700" fill="#17150f">Carbon declarations</text>
+  <text x="646" y="748" font-size="11" fill="#6b6659">embedded emissions per consignment,</text>
+  <text x="646" y="763" font-size="11" fill="#6b6659">for the CBAM buyer who asks</text>
+
+  <rect x="911" y="710" width="265" height="66" rx="7" fill="#ffffff" stroke="#9fc9ac"/>
+  <text x="927" y="731" font-size="12.5" font-weight="700" fill="#17150f">Cost per customer order</text>
+  <text x="927" y="748" font-size="11" fill="#6b6659">what this order cost in electricity —</text>
+  <text x="927" y="763" font-size="11" fill="#6b6659">the owner's question, not the shop's</text>
+
+  <!-- ════════ the constraint ════════ -->
+  <rect x="48" y="816" width="1150" height="76" rx="10" fill="#fff6ef" stroke="#d9480f" stroke-width="2"/>
+  <text x="70" y="844" font-size="13" font-weight="700" fill="#d9480f" letter-spacing="0.8">HARD CONSTRAINTS — enforced in code, asserted in tests, shown on screen</text>
+  <text x="70" y="867" font-size="13" fill="#17150f">Throughput is never reduced (3,522 t baseline → 3,856 t optimised) and quality never degrades (100% of heats in temperature spec).</text>
+  <text x="70" y="885" font-size="13" fill="#17150f">They are constraints, not objectives: a recommendation that would breach either is discarded before it is ever shown to the operator.</text>
+
+  <g transform="translate(48,920)">
+    <rect x="0" y="0" width="16" height="12" rx="3" fill="#ffefe2" stroke="#d9480f" stroke-width="2"/>
+    <text x="24" y="11" font-size="12" fill="#6b6659">required</text>
+    <rect x="104" y="0" width="16" height="12" rx="3" fill="#d9f0e0" stroke="#237a3b" stroke-width="1.8"/>
+    <text x="128" y="11" font-size="12" fill="#6b6659">software Bhatti provides</text>
+    <rect x="300" y="0" width="16" height="12" rx="3" fill="#f6f5f1" stroke="#9a958a" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <text x="324" y="11" font-size="12" fill="#6b6659">optional / degraded path</text>
+  </g>
+  <text x="48" y="966" font-size="11.5" fill="#8a8578">Generated from docs/ARCHITECTURE.md · Bhatti · Yuva Yodha Challenge 04, Smart Manufacturing</text>
+
+  </g>
+</svg>
